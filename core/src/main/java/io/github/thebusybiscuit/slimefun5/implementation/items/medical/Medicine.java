@@ -1,3 +1,4 @@
+
 package io.github.thebusybiscuit.slimefun5.implementation.items.medical;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -20,12 +21,16 @@ public class Medicine extends MedicalSupply<ItemConsumptionHandler> {
     @Override
     public ItemConsumptionHandler getItemHandler() {
         return (e, p, item) -> {
+
+            if (!MedicalCooldown.tryUse(p)) {
+                e.setCancelled(true);
+                return;
+            }
+
             p.setFireTicks(0);
             clearNegativeEffects(p);
             RadiationUtils.clearExposure(p);
             heal(p);
         };
     }
-
 }
-
