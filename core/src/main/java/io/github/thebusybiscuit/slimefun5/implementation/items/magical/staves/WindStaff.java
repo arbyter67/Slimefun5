@@ -10,6 +10,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.inventory.ItemStack;
 
+import io.github.thebusybiscuit.slimefun5.api.player.PlayerProfile;
+import io.github.bakedlibs.dough.config.Config;
 import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun5.api.items.ItemSetting;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
@@ -41,6 +43,19 @@ public class WindStaff extends SimpleSlimefunItem<ItemUseHandler> {
     public @Nonnull ItemUseHandler getItemHandler() {
         return e -> {
             Player p = e.getPlayer();
+            Config config = PlayerProfile.find(p).get().getConfig();
+
+long now = System.currentTimeMillis();
+long cooldownUntil = config.getLong("cooldowns.wind_staff");
+
+if (now < cooldownUntil) {
+    long remaining = (cooldownUntil - now + 999) / 1000;
+    p.sendMessage("§cWait " + remaining + " seconds!");
+    return;
+}
+
+config.setValue("cooldowns.wind_staff", now + 30000L);
+config.save();
 
             if (p.getFoodLevel() >= 2) {
                 // The isItem() check is here to prevent the MultiTool from consuming hunger
