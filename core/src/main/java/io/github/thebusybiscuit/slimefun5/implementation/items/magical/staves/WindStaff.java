@@ -41,8 +41,34 @@ public class WindStaff extends SimpleSlimefunItem<ItemUseHandler> {
     public @Nonnull ItemUseHandler getItemHandler() {
         return e -> {
             Player p = e.getPlayer();
+            var profile = io.github.thebusybiscuit.slimefun5.api.player.PlayerProfile.find(p);
 
-            if (p.getFoodLevel() >= 2) {
+if (profile.isEmpty()) {
+    return;
+}
+
+var config = profile.get().getConfig();
+
+String key = "cooldowns.wind_staff_until";
+
+long now = System.currentTimeMillis();
+long cooldownUntil = config.getLong(key);
+
+if (now < cooldownUntil) {
+    long remaining = (cooldownUntil - now + 999) / 1000;
+
+    p.sendActionBar(
+        net.kyori.adventure.text.Component.text(
+            "Wind Staff cooldown: " + remaining + "s",
+            net.kyori.adventure.text.format.NamedTextColor.RED
+        )
+    );
+
+    return;
+}
+
+            if (p.getFoodLevel() >= 2) {config.setValue(key, now + 30_000L);
+config.save();
                 // The isItem() check is here to prevent the MultiTool from consuming hunger
                 if (isItem(e.getItem()) && p.getGameMode() != GameMode.CREATIVE) {
                     FoodLevelChangeEvent event = new FoodLevelChangeEvent(p, p.getFoodLevel() - 2);
