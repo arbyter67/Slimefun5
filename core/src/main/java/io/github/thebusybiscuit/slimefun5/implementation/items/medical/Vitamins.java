@@ -1,3 +1,4 @@
+
 package io.github.thebusybiscuit.slimefun5.implementation.items.medical;
 
 import javax.annotation.Nonnull;
@@ -26,6 +27,12 @@ public class Vitamins extends MedicalSupply<ItemUseHandler> {
     public @Nonnull ItemUseHandler getItemHandler() {
         return e -> {
             Player p = e.getPlayer();
+
+            if (!MedicalCooldown.tryUse(p)) {
+                e.cancel();
+                return;
+            }
+
             SoundEffect.VITAMINS_CONSUME_SOUND.playFor(p);
 
             if (p.getGameMode() != GameMode.CREATIVE) {
@@ -40,4 +47,3 @@ public class Vitamins extends MedicalSupply<ItemUseHandler> {
         };
     }
 }
-
