@@ -1,3 +1,4 @@
+
 package io.github.thebusybiscuit.slimefun5.implementation.items.medical;
 
 import javax.annotation.Nonnull;
@@ -34,6 +35,11 @@ public class Splint extends SimpleSlimefunItem<ItemUseHandler> {
                 return;
             }
 
+            if (!MedicalCooldown.tryUse(p)) {
+                e.cancel();
+                return;
+            }
+
             if (p.getGameMode() != GameMode.CREATIVE) {
                 InventoryCompat.consumeHeldItem(p, e.getHand(), 1, false);
             }
@@ -45,4 +51,3 @@ public class Splint extends SimpleSlimefunItem<ItemUseHandler> {
         };
     }
 }
-
